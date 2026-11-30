@@ -4,11 +4,17 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          curl -L -o xcodegen.zip https://github.com
+          unzip -q xcodegen.zip
+          sudo mv xcodegen/bin/xcodegen /usr/local/bin/xcodegen
+          sudo mkdir -p /usr/local/share/xcodegen
+          sudo cp -r xcodegen/share/xcodegen/* /usr/local/share/xcodegen/
 
       - name: Generate Xcode Project
         run: xcodegen generate
@@ -20,7 +26,10 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
       - name: Package IPA
         run: |
